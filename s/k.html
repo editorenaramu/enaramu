@@ -132,23 +132,17 @@
 
     <h2><span>Galeri Logları (r/r.html)</span> <a href="#" id="delGalleryLogBtn" style="color:#d9534f; font-size:0.75rem; font-weight:normal; text-decoration:none;">[son kaydı sil]</a></h2>
     <pre id="galleryLogOutput">Yükleniyor...</pre>
+
     <h2><span>k.html Giriş Logları</span> <a href="#" id="delKLogBtn" style="color:#d9534f; font-size:0.75rem; font-weight:normal; text-decoration:none;">[son kaydı sil]</a></h2>
-<pre id="kLogOutput">Yükleniyor...</pre>
+    <pre id="kLogOutput">Yükleniyor...</pre>
 </div>
 
 <script type="module">
     const API_URL = "https://api.enaramu.com";
     const logApiUrl = "https://api.enaramu.com/api/log";
     const galleryLogApiUrl = "https://s-api.salmezun.workers.dev/api/gallery-log";
-    const kLogApiUrl = "[https://s-api.salmezun.workers.dev/api/k-log](https://s-api.salmezun.workers.dev/api/k-log)";
+    const kLogApiUrl = "https://s-api.salmezun.workers.dev/api/k-log";
 
-    fetch(kLogApiUrl, { method: "POST" }).catch(() => {});
-async function loadKLogs() {
-    await loadLogList(kLogApiUrl, "kLogOutput", "Henüz k.html kaydı yok.");
-}
-
-bindDeleteLog("delKLogBtn", kLogApiUrl, loadKLogs, "Son k.html giriş kaydını silmek istediğinize emin misiniz?");
-loadKLogs();
     const urlParams = new URLSearchParams(window.location.search);
     const rInput = urlParams.get('r');
     const allowedColors = ["ffffff", "000000"];
@@ -323,7 +317,7 @@ loadKLogs();
     setInterval(poll_for_new_messages, 3000);
 
     // ==========================================
-    // --- ZİYARETÇİ VE GALERİ LOGLARI ---
+    // --- ZİYARETÇİ, GALERİ VE K.HTML LOGLARI ---
     // ==========================================
     async function loadLogList(endpoint, outputId, emptyText) {
         const outputEl = document.getElementById(outputId);
@@ -374,6 +368,10 @@ loadKLogs();
         await loadLogList(galleryLogApiUrl, "galleryLogOutput", "Henüz galeri kaydı yok.");
     }
 
+    async function loadKLogs() {
+        await loadLogList(kLogApiUrl, "kLogOutput", "Henüz k.html kaydı yok.");
+    }
+
     function bindDeleteLog(btnId, endpoint, reloadFn, confirmMsg) {
         document.getElementById(btnId).addEventListener("click", async (e) => {
             e.preventDefault();
@@ -395,9 +393,15 @@ loadKLogs();
 
     bindDeleteLog("delLogBtn", logApiUrl, loadLogs, "Son kaydı (en üsttekini) silmek istediğinize emin misiniz?");
     bindDeleteLog("delGalleryLogBtn", galleryLogApiUrl, loadGalleryLogs, "Son galeri kaydını silmek istediğinize emin misiniz?");
+    bindDeleteLog("delKLogBtn", kLogApiUrl, loadKLogs, "Son k.html giriş kaydını silmek istediğinize emin misiniz?");
 
-    loadLogs();
-    loadGalleryLogs();
+    fetch(kLogApiUrl, { method: "POST" })
+        .catch(() => {})
+        .finally(() => {
+            loadLogs();
+            loadGalleryLogs();
+            loadKLogs();
+        });
 
     async function deleteMessage(id, element) {
         if (!confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
