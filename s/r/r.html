@@ -80,8 +80,8 @@
   </div>
 
 <script>
-    var beacon = new Image();
-  beacon.src = 'https://yerel.enaramu.com/l.php?t=' + Date.now();
+const GALLERY_LOG_URL = "https://s-api.salmezun.workers.dev/api/gallery-log";
+fetch(GALLERY_LOG_URL, { method: "POST" }).catch(() => {});
   
   
 
