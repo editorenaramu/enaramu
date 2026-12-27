@@ -133,7 +133,7 @@
     <h2><span>Galeri Logları (r/r.html)</span> <a href="#" id="delGalleryLogBtn" style="color:#d9534f; font-size:0.75rem; font-weight:normal; text-decoration:none;">[son kaydı sil]</a></h2>
     <pre id="galleryLogOutput">Yükleniyor...</pre>
 
-    <h2><span>k.html Giriş Logları</span> <a href="#" id="delKLogBtn" style="color:#d9534f; font-size:0.75rem; font-weight:normal; text-decoration:none;">[son kaydı sil]</a></h2>
+    <h2><span>k.html Giriş Logları</span> <a href="#" id="trimKLogBtn" style="color:#d9534f; font-size:0.75rem; font-weight:normal; text-decoration:none;">[son 10 hariç sil]</a></h2>
     <pre id="kLogOutput">Yükleniyor...</pre>
 </div>
 
@@ -393,8 +393,36 @@
 
     bindDeleteLog("delLogBtn", logApiUrl, loadLogs, "Son kaydı (en üsttekini) silmek istediğinize emin misiniz?");
     bindDeleteLog("delGalleryLogBtn", galleryLogApiUrl, loadGalleryLogs, "Son galeri kaydını silmek istediğinize emin misiniz?");
-    bindDeleteLog("delKLogBtn", kLogApiUrl, loadKLogs, "Son k.html giriş kaydını silmek istediğinize emin misiniz?");
+  async function deleteOldKLogs() {
+        if (!confirm("k.html giriş loglarında son 10 kayıt dışındakiler silinsin mi?")) return;
 
+        const btn = document.getElementById("trimKLogBtn");
+        if (btn) {
+            btn.textContent = "[siliniyor...]";
+            btn.style.pointerEvents = "none";
+        }
+
+        try {
+            const res = await fetch(kLogApiUrl, { method: "DELETE" });
+            if (!res.ok) alert("Eski kayıtlar silinemedi.");
+        } catch (_) {
+            alert("Bağlantı hatası.");
+        } finally {
+            if (btn) {
+                btn.textContent = "[son 10 hariç sil]";
+                btn.style.pointerEvents = "auto";
+            }
+            loadKLogs();
+        }
+    }
+
+    const trimKLogBtn = document.getElementById("trimKLogBtn");
+    if (trimKLogBtn) {
+        trimKLogBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            deleteOldKLogs();
+        });
+    }
     fetch(kLogApiUrl, { method: "POST" })
         .catch(() => {})
         .finally(() => {
